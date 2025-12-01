@@ -1,0 +1,73 @@
+Reactjs:
+    SPA: client: NO SEO 
+
+
+===== Buổi 1 =====
+    - Component: jsx
+        * Stateful: class | lifecycle => logic
+        * Stateless: function | hooks => logic
+    - DataBinding - rendering element: {}
+    - Event Handle: 
+        - onclick="demoFnc"
+        - onclick={() => {demoFnc(1,2,3)}}
+    - Render Condition
+
+
+===== Buổi 2 =====
+    - State: Khi có sự thay đổi về giá trị => Component re-render
+        - setState bị bất đồng bộ
+        - setState truyền vào callback
+
+
+===== Buổi 3 =====
+    - List keys
+    - Communicate:
+        - Props: Truyền data từ component cha => component con
+        - Lifting state up: Truyền data từ component con => component cha
+
+
+===== Buổi 4 =====
+    Shopping Phone
+
+
+===== Buổi 5 =====
+    Redux
+
+===== Buổi 6 =====
+    React Forms
+
+===== Buổi 7 =====
+    react router dom
+    fetch data: axios
+
+
+===== Buổi 8 =====
+     react router dom
+
+===== Buổi 9 =====
+    Hooks: 
+        useState
+        useEffect: 
+            - chạy 1 lần duy nhất => nếu đối số thứ 2 là array (dependencies) rỗng
+            - chạy lại mỗi lần => nếu đối số thứ 2 là array (dependencies) khác rỗng 
+            - destroy => return function
+        useMemo: cache giá trị
+        useCallback: cache function
+        custom hooks
+
+===== Buổi 10 =====
+    * fetch data: axios
+    * ListMovie
+    * Detail
+
+======= Buoi 11 =======
+    * Refactor services
+    * Guard
+    * Authentication
+
+=====Buổi 12=====
+* add user
+*deployment
+*alias
+*validation
+*lazy routing (splitting components)
