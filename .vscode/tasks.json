@@ -1,0 +1,64 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "vitest-run",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:run"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "vitest-moviegrid",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:run",
+				"--",
+				"src/components/MovieGrid/MovieGrid.test.tsx",
+				"--runInBand"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "vitest-moviegrid",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:run",
+				"--",
+				"--runInBand",
+				"src/components/MovieGrid/MovieGrid.test.tsx"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "vitest-moviegrid",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:run",
+				"--",
+				"src/components/MovieGrid/MovieGrid.test.tsx",
+				"--reporter=verbose"
+			],
+			"problemMatcher": []
+		},
+		{
+			"label": "vitest-run",
+			"type": "shell",
+			"command": "npm",
+			"args": [
+				"run",
+				"test:run"
+			],
+			"problemMatcher": []
+		}
+	]
+}

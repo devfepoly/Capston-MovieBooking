@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧪 Test Admin CRUD - Full Flow</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+        }
+
+        .test-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .result {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+        }
+
+        .result.show {
+            display: block;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+        }
+
+        .result pre {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 10px;
+            border-radius: 4px;
+            overflow-x: auto;
+            margin-top: 10px;
+            font-size: 12px;
+        }
+
+        .status {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e7f3ff;
+            border-radius: 8px;
+        }
+
+        .status-item {
+            flex: 1;
+        }
+
+        .status-label {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 18px;
+            font-weight: 600;
+        }
+
+        .status-value.ok {
+            color: #28a745;
+        }
+
+        .status-value.error {
+            color: #dc3545;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🧪 Admin CRUD Test Suite</h1>
+        <p class="subtitle">Test toàn bộ flow authentication + CRUD operations</p>
+
+        <!-- Auth Status -->
+        <div class="status" id="authStatus">
+            <div class="status-item">
+                <div class="status-label">Authenticated</div>
+                <div class="status-value" id="authValue">❌</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Is Admin</div>
+                <div class="status-value" id="adminValue">❌</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Can CRUD</div>
+                <div class="status-value" id="crudValue">❌</div>
+            </div>
+            <div class="status-item">
+                <div class="status-label">Token Time</div>
+                <div class="status-value" id="timeValue">-</div>
+            </div>
+        </div>
+
+        <!-- Section 1: Auth Tests -->
+        <div class="section">
+            <h2>🔐 Authentication Tests</h2>
+            <div class="test-grid">
+                <button onclick="testCheckAuth()">1. Check Auth State</button>
+                <button onclick="testDecodeToken()">2. Decode Token</button>
+                <button onclick="testTokenExpiry()">3. Check Token Expiry</button>
+                <button onclick="testUserRoles()">4. Get User Roles</button>
+            </div>
+            <div id="authResult" class="result"></div>
+        </div>
+
+        <!-- Section 2: Read Tests -->
+        <div class="section">
+            <h2>📖 Read Operations</h2>
+            <div class="test-grid">
+                <button onclick="testGetMovies()">1. Get Movies List</button>
+                <button onclick="testGetBanners()">2. Get Banners</button>
+                <button onclick="testGetPaginated()">3. Get Paginated</button>
+                <button onclick="testGetMovieById()">4. Get Movie by ID</button>
+            </div>
+            <div id="readResult" class="result"></div>
+        </div>
+
+        <!-- Section 3: CRUD Tests -->
+        <div class="section">
+            <h2>✏️ CRUD Operations (Admin Only)</h2>
+            <div class="test-grid">
+                <button onclick="testCanCRUD()">Check CRUD Permission</button>
+                <button onclick="testValidation()">Test Validation</button>
+            </div>
+            <div id="crudResult" class="result"></div>
+            <p style="margin-top: 15px; color: #666; font-size: 14px;">
+                ⚠️ Create/Update/Delete tests cần chạy thủ công trong app để tránh spam API
+            </p>
+        </div>
+
+        <!-- Section 4: Error Handling -->
+        <div class="section">
+            <h2>🐛 Error Handling Tests</h2>
+            <div class="test-grid">
+                <button onclick="testInvalidId()">Test Invalid ID</button>
+                <button onclick="testUnauthorized()">Test Unauthorized</button>
+                <button onclick="testAPIConnection()">Test API Connection</button>
+            </div>
+            <div id="errorResult" class="result"></div>
+        </div>
+
+        <!-- Run All -->
+        <button onclick="runAllTests()"
+            style="margin-top: 20px; background: linear-gradient(135deg, #28a745 0%, #20c997 100%);">
+            🚀 Run All Tests
+        </button>
+    </div>
+
+    <script type="module">
+        // Import utilities (adjust path if needed)
+        import {
+            getCurrentUser,
+            isAuthenticated,
+            isAdmin,
+            canPerformCRUD,
+            getUserRoles,
+            decodeToken,
+            isTokenExpired,
+            getTokenTimeRemaining,
+            debugAuthState
+        } from '/src/utils/auth.utils.ts';
+
+        import movieService from '/src/services/movie.service.ts';
+        import { testConnection } from '/src/services/api.client.ts';
+
+        // Make functions globally available
+        window.authUtils = {
+            getCurrentUser,
+            isAuthenticated,
+            isAdmin,
+            canPerformCRUD,
+            getUserRoles,
+            decodeToken,
+            isTokenExpired,
+            getTokenTimeRemaining,
+            debugAuthState
+        };
+
+        window.movieService = movieService;
+        window.testConnection = testConnection;
+
+        // Update status on load
+        updateAuthStatus();
+
+        function updateAuthStatus() {
+            const user = window.authUtils.getCurrentUser();
+            const isAuth = window.authUtils.isAuthenticated();
+            const isAdm = window.authUtils.isAdmin();
+            const canCrud = window.authUtils.canPerformCRUD();
+
+            document.getElementById('authValue').textContent = isAuth ? '✅' : '❌';
+            document.getElementById('authValue').className = 'status-value ' + (isAuth ? 'ok' : 'error');
+
+            document.getElementById('adminValue').textContent = isAdm ? '✅' : '❌';
+            document.getElementById('adminValue').className = 'status-value ' + (isAdm ? 'ok' : 'error');
+
+            document.getElementById('crudValue').textContent = canCrud ? '✅' : '❌';
+            document.getElementById('crudValue').className = 'status-value ' + (canCrud ? 'ok' : 'error');
+
+            if (user && user.accessToken) {
+                const timeLeft = window.authUtils.getTokenTimeRemaining(user.accessToken);
+                document.getElementById('timeValue').textContent = `${timeLeft}m`;
+                document.getElementById('timeValue').className = 'status-value ' + (timeLeft > 5 ? 'ok' : 'error');
+            } else {
+                document.getElementById('timeValue').textContent = '-';
+            }
+        }
+
+        // Export test functions to global scope
+        window.testCheckAuth = async function () {
+            showResult('authResult', 'running', 'Checking auth state...');
+            try {
+                window.authUtils.debugAuthState();
+                const user = window.authUtils.getCurrentUser();
+                showResult('authResult', 'success', `User: ${user?.taiKhoan || 'None'}\nRole: ${user?.maLoaiNguoiDung || 'None'}`, user);
+            } catch (error) {
+                showResult('authResult', 'error', error.message);
+            }
+        };
+
+        window.testDecodeToken = function () {
+            const user = window.authUtils.getCurrentUser();
+            if (!user) {
+                showResult('authResult', 'error', 'No user logged in');
+                return;
+            }
+            const payload = window.authUtils.decodeToken(user.accessToken);
+            showResult('authResult', 'success', 'Token decoded successfully', payload);
+        };
+
+        window.testTokenExpiry = function () {
+            const user = window.authUtils.getCurrentUser();
+            if (!user) {
+                showResult('authResult', 'error', 'No user logged in');
+                return;
+            }
+            const isExpired = window.authUtils.isTokenExpired(user.accessToken);
+            const timeLeft = window.authUtils.getTokenTimeRemaining(user.accessToken);
+            showResult('authResult', 'success', `Expired: ${isExpired}\nTime remaining: ${timeLeft} minutes`);
+        };
+
+        window.testUserRoles = function () {
+            const roles = window.authUtils.getUserRoles();
+            showResult('authResult', 'success', `Roles: ${roles.join(', ')}`, roles);
+        };
+
+        window.testGetMovies = async function () {
+            showResult('readResult', 'running', 'Fetching movies...');
+            try {
+                const movies = await window.movieService.getMovies();
+                showResult('readResult', 'success', `Found ${movies.length} movies`, movies.slice(0, 3));
+            } catch (error) {
+                showResult('readResult', 'error', error.message);
+            }
+        };
+
+        window.testGetBanners = async function () {
+            showResult('readResult', 'running', 'Fetching banners...');
+            try {
+                const banners = await window.movieService.getBanners();
+                showResult('readResult', 'success', `Found ${banners.length} banners`, banners);
+            } catch (error) {
+                showResult('readResult', 'error', error.message);
+            }
+        };
+
+        window.testGetPaginated = async function () {
+            showResult('readResult', 'running', 'Fetching paginated movies...');
+            try {
+                const result = await window.movieService.getMoviesPaginated({ soTrang: 1, soPhanTuTrenTrang: 5 });
+                showResult('readResult', 'success', `Total: ${result.totalCount}, Pages: ${result.totalPages}`, result);
+            } catch (error) {
+                showResult('readResult', 'error', error.message);
+            }
+        };
+
+        window.testGetMovieById = async function () {
+            showResult('readResult', 'running', 'Fetching movie by ID...');
+            try {
+                const movies = await window.movieService.getMovies();
+                if (movies.length === 0) throw new Error('No movies available');
+                const movie = await window.movieService.getMovieById(movies[0].maPhim);
+                showResult('readResult', 'success', `Movie: ${movie.tenPhim}`, movie);
+            } catch (error) {
+                showResult('readResult', 'error', error.message);
+            }
+        };
+
+        window.testCanCRUD = function () {
+            const can = window.authUtils.canPerformCRUD();
+            if (can) {
+                showResult('crudResult', 'success', '✅ User CAN perform CRUD operations');
+            } else {
+                showResult('crudResult', 'error', '❌ User CANNOT perform CRUD operations\nNeed: Admin role + Valid token');
+            }
+        };
+
+        window.testValidation = function () {
+            showResult('crudResult', 'running', 'Testing validation...');
+            try {
+                window.movieService.validateMovieData({
+                    tenPhim: '',
+                    danhGia: 15
+                });
+                showResult('crudResult', 'error', 'Validation should have failed');
+            } catch (error) {
+                showResult('crudResult', 'success', `Validation works: ${error.message}`);
+            }
+        };
+
+        window.testInvalidId = async function () {
+            showResult('errorResult', 'running', 'Testing invalid ID...');
+            try {
+                await window.movieService.getMovieById(999999999);
+                showResult('errorResult', 'error', 'Should have thrown error');
+            } catch (error) {
+                showResult('errorResult', 'success', `Error handled correctly: ${error.message}`);
+            }
+        };
+
+        window.testUnauthorized = function () {
+            const isAuth = window.authUtils.isAuthenticated();
+            if (!isAuth) {
+                showResult('errorResult', 'success', 'User is unauthorized (as expected for this test)');
+            } else {
+                showResult('errorResult', 'error', 'User is authorized (logout to test unauthorized state)');
+            }
+        };
+
+        window.testAPIConnection = async function () {
+            showResult('errorResult', 'running', 'Testing API connection...');
+            try {
+                const isConnected = await window.testConnection();
+                if (isConnected) {
+                    showResult('errorResult', 'success', '✅ API connection successful');
+                } else {
+                    showResult('errorResult', 'error', '❌ API connection failed');
+                }
+            } catch (error) {
+                showResult('errorResult', 'error', error.message);
+            }
+        };
+
+        window.runAllTests = async function () {
+            console.log('🧪 Running all tests...');
+            await testCheckAuth();
+            await new Promise(r => setTimeout(r, 500));
+            await testGetMovies();
+            await new Promise(r => setTimeout(r, 500));
+            await testCanCRUD();
+            await new Promise(r => setTimeout(r, 500));
+            await testAPIConnection();
+            console.log('✅ All tests completed');
+            updateAuthStatus();
+        };
+
+        function showResult(elementId, type, message, data = null) {
+            const element = document.getElementById(elementId);
+            element.className = 'result show ' + (type === 'error' ? 'error' : 'success');
+
+            let html = `<strong>${type === 'running' ? '⏳' : type === 'error' ? '❌' : '✅'} ${message}</strong>`;
+
+            if (data) {
+                html += `<pre>${JSON.stringify(data, null, 2)}</pre>`;
+            }
+
+            element.innerHTML = html;
+            element.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Auto-update status every 10 seconds
+        setInterval(updateAuthStatus, 10000);
+    </script>
+</body>
+
+</html>

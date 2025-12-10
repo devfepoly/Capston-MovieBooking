@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test CRUD API - Movie Management</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 {
+            color: #333;
+            border-bottom: 3px solid #e50914;
+            padding-bottom: 10px;
+        }
+
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 8px;
+            border-left: 4px solid #e50914;
+        }
+
+        button {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+            margin: 5px;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background: #b8070f;
+        }
+
+        button.secondary {
+            background: #6c757d;
+        }
+
+        button.secondary:hover {
+            background: #545b62;
+        }
+
+        #output {
+            background: #1e1e1e;
+            color: #d4d4d4;
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            max-height: 500px;
+            overflow-y: auto;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+
+        .status.success {
+            background: #28a745;
+            color: white;
+        }
+
+        .status.error {
+            background: #dc3545;
+            color: white;
+        }
+
+        .status.warning {
+            background: #ffc107;
+            color: black;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+
+        label {
+            font-weight: bold;
+            color: #555;
+            display: block;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎬 Test CRUD API - Movie Management</h1>
+
+        <div class="section">
+            <h3>🔐 Authentication Status</h3>
+            <div id="authStatus"></div>
+            <button onclick="checkAuth()">Kiểm tra Auth</button>
+            <button class="secondary" onclick="clearAuth()">Xóa Auth</button>
+        </div>
+
+        <div class="section">
+            <h3>📝 Test Form Data</h3>
+            <label>Tên phim:</label>
+            <input type="text" id="tenPhim" value="Test Movie" />
+
+            <label>Trailer URL:</label>
+            <input type="text" id="trailer" value="https://www.youtube.com/watch?v=test" />
+
+            <label>Mô tả:</label>
+            <textarea id="moTa" rows="3">Mô tả test</textarea>
+
+            <label>Ngày khởi chiếu (dd/MM/yyyy):</label>
+            <input type="text" id="ngayKhoiChieu" value="10/12/2025" />
+
+            <label>Đánh giá (0-10):</label>
+            <input type="number" id="danhGia" value="8" min="0" max="10" />
+
+            <label>Hình ảnh:</label>
+            <input type="file" id="hinhAnh" accept="image/*" />
+
+            <div style="margin-top: 15px;">
+                <label><input type="checkbox" id="dangChieu" checked /> Đang chiếu</label>
+                <label><input type="checkbox" id="sapChieu" /> Sắp chiếu</label>
+                <label><input type="checkbox" id="hot" /> Hot</label>
+            </div>
+
+            <button onclick="testCreate()">🆕 Test Thêm Phim</button>
+            <button onclick="testUpdate()">✏️ Test Cập Nhật (Mã phim: 1)</button>
+        </div>
+
+        <div class="section">
+            <h3>📤 Console Output</h3>
+            <button class="secondary" onclick="clearOutput()">Xóa Output</button>
+            <div id="output">Chờ test...</div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'https://movienew.cybersoft.edu.vn/api';
+        const TOKEN_CYBERSOFT = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5Mb3AiOiJCb290Y2FtcCA5MCIsIkhldEhhblN0cmluZyI6IjI5LzA1LzIwMjYiLCJIZXRIYW5UaW1lIjoiMTc4MDAxMjgwMDAwMCIsIm5iZiI6MTc1MzAzMDgwMCwiZXhwIjoxNzgwMTYwNDAwfQ.KkGRtLpEsgoM4M_TapjOZIzvAwbay3QvXIwwN8XUqWk';
+
+        function log(message, type = 'info') {
+            const output = document.getElementById('output');
+            const timestamp = new Date().toLocaleTimeString('vi-VN');
+            const color = type === 'error' ? '#ff6b6b' : type === 'success' ? '#51cf66' : '#d4d4d4';
+            output.innerHTML += `<span style="color: ${color}">[${timestamp}] ${message}</span>\n`;
+            output.scrollTop = output.scrollHeight;
+        }
+
+        function clearOutput() {
+            document.getElementById('output').innerHTML = '';
+        }
+
+        function getUser() {
+            try {
+                const userJson = localStorage.getItem('USER_ADMIN');
+                return userJson ? JSON.parse(userJson) : null;
+            } catch (e) {
+                return null;
+            }
+        }
+
+        function checkAuth() {
+            const user = getUser();
+            const authDiv = document.getElementById('authStatus');
+
+            if (!user) {
+                authDiv.innerHTML = '<span class="status error">❌ Chưa đăng nhập</span>';
+                log('❌ Không tìm thấy USER_ADMIN trong localStorage', 'error');
+                log('👉 Vui lòng đăng nhập tại: http://localhost:5173/admin/auth', 'error');
+                return false;
+            }
+
+            authDiv.innerHTML = `
+                <span class="status success">✅ Đã đăng nhập</span><br>
+                <strong>Tài khoản:</strong> ${user.taiKhoan}<br>
+                <strong>Quyền:</strong> ${user.maLoaiNguoiDung}<br>
+                <strong>Token:</strong> ${user.accessToken.substring(0, 40)}...
+            `;
+
+            log('✅ User: ' + user.taiKhoan, 'success');
+            log('✅ Role: ' + user.maLoaiNguoiDung, 'success');
+            log('✅ Token: ' + user.accessToken.substring(0, 50) + '...', 'success');
+            return true;
+        }
+
+        function clearAuth() {
+            localStorage.removeItem('USER_ADMIN');
+            document.getElementById('authStatus').innerHTML = '<span class="status error">❌ Đã xóa auth</span>';
+            log('🗑️ Đã xóa USER_ADMIN khỏi localStorage', 'info');
+        }
+
+        async function testCreate() {
+            clearOutput();
+            log('🚀 Bắt đầu test THÊM PHIM...', 'info');
+
+            if (!checkAuth()) return;
+
+            const user = getUser();
+            const fileInput = document.getElementById('hinhAnh');
+
+            if (!fileInput.files[0]) {
+                log('❌ Vui lòng chọn file hình ảnh!', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('tenPhim', document.getElementById('tenPhim').value);
+            formData.append('biDanh', 'test-movie');
+            formData.append('trailer', document.getElementById('trailer').value);
+            formData.append('moTa', document.getElementById('moTa').value);
+            formData.append('ngayKhoiChieu', document.getElementById('ngayKhoiChieu').value);
+            formData.append('sapChieu', document.getElementById('sapChieu').checked.toString());
+            formData.append('dangChieu', document.getElementById('dangChieu').checked.toString());
+            formData.append('hot', document.getElementById('hot').checked.toString());
+            formData.append('danhGia', document.getElementById('danhGia').value);
+            formData.append('maNhom', 'GP01');
+            formData.append('File', fileInput.files[0]);
+
+            log('📦 FormData được tạo:', 'info');
+            for (const [key, value] of formData.entries()) {
+                log(`  ${key}: ${value instanceof File ? `File: ${value.name}` : value}`, 'info');
+            }
+
+            try {
+                log('📤 Gửi POST request...', 'info');
+                log('🔑 TokenCybersoft: ' + TOKEN_CYBERSOFT.substring(0, 30) + '...', 'info');
+                log('🎫 Authorization: ' + user.accessToken.substring(0, 30) + '... (NO Bearer prefix)', 'info');
+
+                const response = await fetch(`${API_BASE_URL}/QuanLyPhim/ThemPhimUploadHinh`, {
+                    method: 'POST',
+                    headers: {
+                        'TokenCybersoft': TOKEN_CYBERSOFT,
+                        'Authorization': user.accessToken  // NO "Bearer" prefix!
+                    },
+                    body: formData
+                });
+
+                log(`📥 Response status: ${response.status} ${response.statusText}`,
+                    response.ok ? 'success' : 'error');
+
+                const data = await response.json();
+                log('📊 Response data:', 'info');
+                log(JSON.stringify(data, null, 2), response.ok ? 'success' : 'error');
+
+                if (response.ok) {
+                    log('✅ THÊM PHIM THÀNH CÔNG!', 'success');
+                } else {
+                    log('❌ THÊM PHIM THẤT BẠI!', 'error');
+                }
+            } catch (error) {
+                log('❌ Lỗi: ' + error.message, 'error');
+            }
+        }
+
+        async function testUpdate() {
+            clearOutput();
+            log('🚀 Bắt đầu test CẬP NHẬT PHIM...', 'info');
+
+            if (!checkAuth()) return;
+
+            const user = getUser();
+            const fileInput = document.getElementById('hinhAnh');
+
+            if (!fileInput.files[0]) {
+                log('❌ Vui lòng chọn file hình ảnh!', 'error');
+                return;
+            }
+
+            const formData = new FormData();
+            formData.append('maPhim', '1'); // Test với mã phim 1
+            formData.append('tenPhim', document.getElementById('tenPhim').value);
+            formData.append('biDanh', 'test-movie');
+            formData.append('trailer', document.getElementById('trailer').value);
+            formData.append('moTa', document.getElementById('moTa').value);
+            formData.append('ngayKhoiChieu', document.getElementById('ngayKhoiChieu').value);
+            formData.append('sapChieu', document.getElementById('sapChieu').checked.toString());
+            formData.append('dangChieu', document.getElementById('dangChieu').checked.toString());
+            formData.append('hot', document.getElementById('hot').checked.toString());
+            formData.append('danhGia', document.getElementById('danhGia').value);
+            formData.append('maNhom', 'GP01');
+            formData.append('File', fileInput.files[0]);
+
+            log('📦 FormData được tạo:', 'info');
+            for (const [key, value] of formData.entries()) {
+                log(`  ${key}: ${value instanceof File ? `File: ${value.name}` : value}`, 'info');
+            }
+
+            try {
+                log('📤 Gửi POST request...', 'info');
+                log('🔑 TokenCybersoft: ' + TOKEN_CYBERSOFT.substring(0, 30) + '...', 'info');
+                log('🎫 Authorization: ' + user.accessToken.substring(0, 30) + '... (NO Bearer prefix)', 'info');
+
+                const response = await fetch(`${API_BASE_URL}/QuanLyPhim/CapNhatPhimUpload`, {
+                    method: 'POST',
+                    headers: {
+                        'TokenCybersoft': TOKEN_CYBERSOFT,
+                        'Authorization': user.accessToken  // NO "Bearer" prefix!
+                    },
+                    body: formData
+                });
+
+                log(`📥 Response status: ${response.status} ${response.statusText}`,
+                    response.ok ? 'success' : 'error');
+
+                const data = await response.json();
+                log('📊 Response data:', 'info');
+                log(JSON.stringify(data, null, 2), response.ok ? 'success' : 'error');
+
+                if (response.ok) {
+                    log('✅ CẬP NHẬT PHIM THÀNH CÔNG!', 'success');
+                } else {
+                    log('❌ CẬP NHẬT PHIM THẤT BẠI!', 'error');
+                }
+            } catch (error) {
+                log('❌ Lỗi: ' + error.message, 'error');
+            }
+        }
+
+        // Auto check auth on load
+        window.addEventListener('load', () => {
+            checkAuth();
+            log('💡 Trang test đã sẵn sàng!', 'info');
+            log('👉 Hãy kiểm tra auth trước khi test CRUD', 'info');
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API Tạo Lịch Chiếu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #333;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            padding: 40px;
+        }
+
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+        }
+
+        .section {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .section h2 {
+            color: #764ba2;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        label {
+            display: block;
+            margin: 15px 0 5px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input,
+        textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        textarea {
+            font-family: 'Courier New', monospace;
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+            margin-right: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .result {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            line-height: 1.6;
+            display: none;
+        }
+
+        .result.success {
+            background: #d4edda;
+            border: 2px solid #28a745;
+            color: #155724;
+            display: block;
+        }
+
+        .result.error {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+            color: #721c24;
+            display: block;
+        }
+
+        .result pre {
+            background: rgba(0, 0, 0, 0.05);
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-top: 10px;
+        }
+
+        .info {
+            background: #e7f3ff;
+            border-left: 4px solid #2196F3;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .warning {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h1>🎬 Test API Tạo Lịch Chiếu</h1>
+        <p class="subtitle">Cybersoft Movie API - QuanLyDatVe/TaoLichChieu</p>
+
+        <div class="warning">
+            <strong>⚠️ Lưu ý quan trọng:</strong>
+            <ul style="margin: 10px 0 0 20px;">
+                <li>Token <strong>KHÔNG</strong> có prefix "Bearer"</li>
+                <li>Cần cả TokenCybersoft VÀ Authorization header</li>
+                <li>User phải có role <strong>QuanTri</strong> mới tạo được lịch chiếu</li>
+                <li>Tất cả fields phải hợp lệ (không được 0 hoặc "string")</li>
+            </ul>
+        </div>
+
+        <div class="section">
+            <h2>🔑 Thông tin xác thực</h2>
+
+            <label>Authorization Token (từ localStorage USER_ADMIN):</label>
+            <textarea id="authToken" placeholder="Paste token từ user.accessToken..."></textarea>
+
+            <label>TokenCybersoft (API Key):</label>
+            <input type="text" id="tokenCybersoft"
+                value="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ0ZW5Mb3AiOiJCb290Y2FtcCA5MCIsIkhldEhhblN0cmluZyI6IjI5LzA1LzIwMjYiLCJIZXRIYW5UaW1lIjoiMTc4MDAxMjgwMDAwMCIsIm5iZiI6MTc1MzAzMDgwMCwiZXhwIjoxNzgwMTYwNDAwfQ.KkGRtLpEsgoM4M_TapjOZIzvAwbay3QvXIwwN8XUqWk">
+        </div>
+
+        <div class="section">
+            <h2>📝 Thông tin lịch chiếu</h2>
+
+            <label>Mã phim (maPhim) - number:</label>
+            <input type="number" id="maPhim" value="" placeholder="VD: 1234">
+
+            <label>Ngày chiếu giờ chiếu (ngayChieuGioChieu) - ISO format:</label>
+            <input type="datetime-local" id="ngayChieuGioChieu" value="">
+
+            <label>Mã rạp (maRap) - number:</label>
+            <input type="number" id="maRap" value="" placeholder="VD: 123">
+
+            <label>Giá vé (giaVe) - number (VNĐ):</label>
+            <input type="number" id="giaVe" value="75000" min="50000" step="5000">
+        </div>
+
+        <button onclick="testAPI()">🚀 Gửi Request</button>
+        <button onclick="fillSampleData()">📋 Điền dữ liệu mẫu</button>
+        <button onclick="copyFromLocalStorage()">💾 Lấy token từ app</button>
+
+        <div id="result" class="result"></div>
+    </div>
+
+    <script>
+        const API_URL = "https://movienew.cybersoft.edu.vn/api/QuanLyDatVe/TaoLichChieu";
+
+        function fillSampleData() {
+            document.getElementById('maPhim').value = '1234';
+            document.getElementById('maRap').value = '123';
+            document.getElementById('giaVe').value = '75000';
+
+            // Set ngày giờ chiếu là ngày mai lúc 19:00
+            const tomorrow = new Date();
+            tomorrow.setDate(tomorrow.getDate() + 1);
+            tomorrow.setHours(19, 0, 0, 0);
+            const formatted = tomorrow.toISOString().slice(0, 16);
+            document.getElementById('ngayChieuGioChieu').value = formatted;
+
+            showResult('info', 'Đã điền dữ liệu mẫu. Hãy điều chỉnh cho phù hợp với DB của bạn.');
+        }
+
+        function copyFromLocalStorage() {
+            try {
+                const userJson = localStorage.getItem('USER_ADMIN');
+                if (!userJson) {
+                    showResult('error', '❌ Không tìm thấy USER_ADMIN trong localStorage. Hãy login trước!');
+                    return;
+                }
+
+                const user = JSON.parse(userJson);
+                if (!user.accessToken) {
+                    showResult('error', '❌ USER_ADMIN không có accessToken!');
+                    return;
+                }
+
+                document.getElementById('authToken').value = user.accessToken;
+                showResult('success', `✅ Đã copy token của user: ${user.taiKhoan} (${user.maLoaiNguoiDung})`);
+            } catch (error) {
+                showResult('error', `❌ Lỗi khi đọc localStorage: ${error.message}`);
+            }
+        }
+
+        async function testAPI() {
+            const resultDiv = document.getElementById('result');
+            resultDiv.style.display = 'none';
+
+            // Get values
+            const authToken = document.getElementById('authToken').value.trim();
+            const tokenCybersoft = document.getElementById('tokenCybersoft').value.trim();
+            const maPhim = parseInt(document.getElementById('maPhim').value);
+            const ngayChieuGioChieu = document.getElementById('ngayChieuGioChieu').value;
+            const maRap = parseInt(document.getElementById('maRap').value);
+            const giaVe = parseInt(document.getElementById('giaVe').value);
+
+            // Validate
+            if (!authToken) {
+                showResult('error', '❌ Vui lòng nhập Authorization token!');
+                return;
+            }
+
+            if (!tokenCybersoft) {
+                showResult('error', '❌ Vui lòng nhập TokenCybersoft!');
+                return;
+            }
+
+            if (!maPhim || maPhim === 0) {
+                showResult('error', '❌ Mã phim không hợp lệ!');
+                return;
+            }
+
+            if (!ngayChieuGioChieu) {
+                showResult('error', '❌ Vui lòng chọn ngày giờ chiếu!');
+                return;
+            }
+
+            if (!maRap || maRap === 0) {
+                showResult('error', '❌ Mã rạp không hợp lệ!');
+                return;
+            }
+
+            if (!giaVe || giaVe === 0) {
+                showResult('error', '❌ Giá vé không hợp lệ!');
+                return;
+            }
+
+            // Prepare payload
+            const payload = {
+                maPhim,
+                ngayChieuGioChieu,
+                maRap,
+                giaVe
+            };
+
+            console.log('🎬 === TEST TẠO LỊCH CHIẾU ===');
+            console.log('📤 URL:', API_URL);
+            console.log('📦 Payload:', payload);
+            console.log('🔑 Authorization:', authToken.substring(0, 30) + '...');
+            console.log('🔑 TokenCybersoft:', tokenCybersoft.substring(0, 30) + '...');
+
+            try {
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': authToken,  // NO "Bearer" prefix!
+                        'TokenCybersoft': tokenCybersoft
+                    },
+                    body: JSON.stringify(payload)
+                });
+
+                console.log('📥 Status:', response.status, response.statusText);
+
+                const responseText = await response.text();
+                console.log('📥 Response text:', responseText);
+
+                let data;
+                try {
+                    data = JSON.parse(responseText);
+                } catch {
+                    data = { rawResponse: responseText };
+                }
+
+                if (response.ok) {
+                    showResult('success', `
+                        <strong>✅ TẠO LỊCH CHIẾU THÀNH CÔNG!</strong><br><br>
+                        <strong>Status:</strong> ${response.status} ${response.statusText}<br>
+                        <strong>Message:</strong> ${data.message || data.content || 'Thành công'}<br><br>
+                        <strong>Payload đã gửi:</strong>
+                        <pre>${JSON.stringify(payload, null, 2)}</pre>
+                        <strong>Response:</strong>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                    `);
+                } else {
+                    showResult('error', `
+                        <strong>❌ TẠO LỊCH CHIẾU THẤT BẠI</strong><br><br>
+                        <strong>Status:</strong> ${response.status} ${response.statusText}<br>
+                        <strong>Error:</strong> ${data.message || data.content || data.error || 'Không rõ lỗi'}<br><br>
+                        <strong>Payload đã gửi:</strong>
+                        <pre>${JSON.stringify(payload, null, 2)}</pre>
+                        <strong>Response:</strong>
+                        <pre>${JSON.stringify(data, null, 2)}</pre>
+                        <br>
+                        <strong>🔍 Các lý do có thể:</strong>
+                        <ul style="margin: 10px 0 0 20px;">
+                            <li><strong>401 Unauthorized:</strong> Token không hợp lệ hoặc user không có role QuanTri</li>
+                            <li><strong>400 Bad Request:</strong> Payload không đúng định dạng hoặc dữ liệu không tồn tại</li>
+                            <li><strong>404 Not Found:</strong> Mã phim hoặc mã rạp không tồn tại trong database</li>
+                        </ul>
+                    `);
+                }
+            } catch (error) {
+                console.error('❌ Error:', error);
+                showResult('error', `
+                    <strong>❌ LỖI KẾT NỐI</strong><br><br>
+                    <strong>Error:</strong> ${error.message}<br>
+                    <strong>Type:</strong> ${error.name}<br><br>
+                    <pre>${error.stack}</pre>
+                `);
+            }
+        }
+
+        function showResult(type, message) {
+            const resultDiv = document.getElementById('result');
+            resultDiv.className = 'result ' + type;
+            resultDiv.innerHTML = message;
+            resultDiv.style.display = 'block';
+            resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+
+        // Auto-fill current datetime on load
+        window.addEventListener('DOMContentLoaded', () => {
+            const now = new Date();
+            now.setHours(now.getHours() + 24); // Tomorrow
+            now.setMinutes(0);
+            now.setSeconds(0);
+            const formatted = now.toISOString().slice(0, 16);
+            document.getElementById('ngayChieuGioChieu').value = formatted;
+        });
+    </script>
+</body>
+
+</html>
